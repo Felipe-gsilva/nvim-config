@@ -1,3 +1,4 @@
 {
-  "ltex.language": "auto"
+  "ltex.language": "auto",
+  "suggest.autoTrigger": "none"
 }

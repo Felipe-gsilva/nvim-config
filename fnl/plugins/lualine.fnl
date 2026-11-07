@@ -14,14 +14,6 @@
       ""
       "")))
 
-(local copilot_component
-       {:provider (fn []
-                    (let [copilot (require :copilot)]
-                      (if (copilot.is_enabled)
-                          (if (copilot.is_working) " " "")
-                          "")))
-        :hl {:fg "#66C2FF"}})
-
 [{1 :nvim-lualine/lualine.nvim
   :event "VimEnter"
   :config (fn []

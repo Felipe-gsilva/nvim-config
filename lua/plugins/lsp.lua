@@ -1,61 +1,52 @@
 -- [nfnl] fnl/plugins/lsp.fnl
-local function _1_()
-  local lsp = require("lspconfig")
-  local cmplsp = require("cmp_nvim_lsp")
-  local mason = require("mason")
-  local mason_lspconfig = require("mason-lspconfig")
-  local on_attach
-  local function _2_(client, bufnr)
-    local map
-    local function _3_(mode, key, func)
-      return vim.keymap.set(mode, key, func, {noremap = true, silent = true, buffer = bufnr})
-    end
-    map = _3_
-    map("n", "K", vim.lsp.buf.hover)
-    map("n", "gd", vim.lsp.buf.definition)
-    map("n", "<leader>ld", vim.lsp.buf.declaration)
-    map("n", "<leader>lt", vim.lsp.buf.type_definition)
-    map("n", "<leader>lh", vim.lsp.buf.signature_help)
-    map("n", "<leader>ln", vim.lsp.buf.rename)
-    map("n", "<leader>la", vim.lsp.buf.code_action)
-    map("v", "<leader>la", vim.lsp.buf.code_action)
-    local function _4_()
-      return vim.lsp.buf.format({async = true})
-    end
-    map("n", "<leader>lf", _4_)
-    map("n", "<leader>le", vim.diagnostic.open_float)
-    map("n", "<leader>lq", vim.diagnostic.setloclist)
-    map("n", "<leader>lj", vim.diagnostic.goto_next)
-    map("n", "<leader>lk", vim.diagnostic.goto_prev)
-    map("n", "[d", vim.diagnostic.goto_prev)
-    map("n", "]d", vim.diagnostic.goto_next)
-    local telescope = require("telescope.builtin")
-    map("n", "<leader>lw", telescope.diagnostics)
-    map("n", "<leader>lr", telescope.lsp_references)
-    return map("n", "<leader>li", telescope.lsp_implementations)
+local servers = {"pyright", "clangd", "html", "clojure_lsp", "ts_ls", "lua_ls"}
+local conjure_filetypes = {clojure = true, fennel = true}
+local function on_attach(args)
+  local bufnr = args.buf
+  local map
+  local function _1_(mode, key, func, desc)
+    return vim.keymap.set(mode, key, func, {silent = true, buffer = bufnr, desc = desc})
   end
-  on_attach = _2_
-  local capabilities = cmplsp.default_capabilities()
-  vim.diagnostic.config({underline = true, update_in_insert = true, severity_sort = true, virtual_text = false})
-  vim.fn.sign_define("DiagnosticSignError", {text = "\239\129\151", texthl = "DiagnosticSignError"})
-  vim.fn.sign_define("DiagnosticSignWarn", {text = "\239\129\177", texthl = "DiagnosticSignWarn"})
-  vim.fn.sign_define("DiagnosticSignInfo", {text = "\239\129\154", texthl = "DiagnosticSignInfo"})
-  mason.setup({})
-  mason_lspconfig.setup({ensure_installed = {"pyright", "clojure_lsp", "clangd", "html"}})
-  lsp.pyright.setup({on_attach = on_attach, capabilities = capabilities})
-  lsp.clangd.setup({on_attach = on_attach, capabilities = capabilities})
-  lsp.html.setup({on_attach = on_attach, capabilities = capabilities, provideFormatter = true})
-  local function _5_(params)
+  map = _1_
+  local telescope = require("telescope.builtin")
+  if not conjure_filetypes[vim.bo[bufnr].filetype] then
+    map("n", "K", vim.lsp.buf.hover, "LSP hover")
+  else
+  end
+  map("n", "gd", vim.lsp.buf.definition, "Go to definition")
+  map("n", "<leader>ld", vim.lsp.buf.declaration, "Go to declaration")
+  map("n", "<leader>lt", vim.lsp.buf.type_definition, "Type definition")
+  map("n", "<leader>lh", vim.lsp.buf.signature_help, "Signature help")
+  map("n", "<leader>ln", vim.lsp.buf.rename, "Rename")
+  map({"n", "v"}, "<leader>la", vim.lsp.buf.code_action, "Code action")
+  map("n", "<leader>le", vim.diagnostic.open_float, "Line diagnostics")
+  map("n", "<leader>lq", vim.diagnostic.setloclist, "Diagnostics to loclist")
+  local function _3_()
+    return vim.diagnostic.jump({count = 1, float = true})
+  end
+  map("n", "<leader>lj", _3_, "Next diagnostic")
+  local function _4_()
+    return vim.diagnostic.jump({count = -1, float = true})
+  end
+  map("n", "<leader>lk", _4_, "Previous diagnostic")
+  map("n", "<leader>lw", telescope.diagnostics, "Workspace diagnostics")
+  map("n", "<leader>lr", telescope.lsp_references, "References")
+  return map("n", "<leader>li", telescope.lsp_implementations, "Implementations")
+end
+local function _5_()
+  vim.diagnostic.config({underline = true, update_in_insert = true, severity_sort = true, signs = {text = {[vim.diagnostic.severity.ERROR] = "\239\129\151", [vim.diagnostic.severity.WARN] = "\239\129\177", [vim.diagnostic.severity.INFO] = "\239\129\154"}}, virtual_text = false})
+  vim.lsp.config("*", {capabilities = require("blink.cmp").get_lsp_capabilities()})
+  vim.lsp.config("html", {init_options = {provideFormatter = true}})
+  local function _6_(params)
     params.workDoneToken = "1"
     return nil
   end
-  local function _6_(pattern)
-    local util = require("lspconfig.util")
-    local fallback = vim.loop.cwd()
-    local patterns = {"project.clj", "deps.edn", "build.boot", "shadow-cljs.edn", ".git", "bb.edn"}
-    local root = util.root_pattern(patterns)(pattern)
-    return (root or fallback)
+  local function _7_(bufnr, on_dir)
+    return on_dir((vim.fs.root(bufnr, {"project.clj", "deps.edn", "build.boot", "shadow-cljs.edn", "bb.edn", ".git"}) or vim.uv.cwd()))
   end
-  return lsp.clojure_lsp.setup({on_attach = on_attach, capabilities = capabilities, before_init = _5_, root_dir = _6_})
+  vim.lsp.config("clojure_lsp", {before_init = _6_, root_dir = _7_})
+  require("mason").setup({})
+  require("mason-lspconfig").setup({ensure_installed = servers})
+  return vim.api.nvim_create_autocmd("LspAttach", {group = vim.api.nvim_create_augroup("user-lsp-attach", {clear = true}), callback = on_attach})
 end
-return {{"neovim/nvim-lspconfig", event = "BufReadPre", dependencies = {"folke/neodev.nvim", "williamboman/mason.nvim", "hrsh7th/cmp-nvim-lsp", "williamboman/mason-lspconfig.nvim"}, config = _1_}}
+return {{"neovim/nvim-lspconfig", event = {"BufReadPre", "BufNewFile"}, dependencies = {"williamboman/mason.nvim", "williamboman/mason-lspconfig.nvim", "saghen/blink.cmp"}, config = _5_}, {"folke/lazydev.nvim", ft = "lua", opts = {library = {{path = "${3rd}/luv/library", words = {"vim%.uv"}}}}}}

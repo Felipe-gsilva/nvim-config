@@ -1,7 +1,7 @@
 [{1 :andweeb/presence.nvim
   :config (fn [] (let [presence (require "presence")]
                    (presence.setup
-                     {:auto-update         true
+                     {:auto_update         true
                       :neovim_image_text   "The One True Text Editor"
                       :main_image          "neovim"
                       :client_id           "793271441293967371"

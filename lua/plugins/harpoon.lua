@@ -1,42 +1,30 @@
 -- [nfnl] fnl/plugins/harpoon.fnl
+local function hlist()
+  return require("harpoon"):list()
+end
 local function _1_()
-  local harpoon = require("harpoon")
-  return harpoon.setup({})
+  return hlist():add()
 end
 local function _2_()
   local harpoon = require("harpoon")
-  local list = harpoon:list()
-  local function _3_()
-    return list:add()
-  end
-  vim.keymap.set("n", "<leader>a", _3_)
-  local function _4_()
-    return harpoon.ui:toggle_quick_menu(list)
-  end
-  vim.keymap.set("n", "<C-q>", _4_)
-  local function _5_()
-    return list:select(1)
-  end
-  vim.keymap.set("n", "<C-w>", _5_)
-  local function _6_()
-    return list:select(2)
-  end
-  vim.keymap.set("n", "<C-e>", _6_)
-  local function _7_()
-    return list:select(3)
-  end
-  vim.keymap.set("n", "<C-r>", _7_)
-  local function _8_()
-    return list:select(4)
-  end
-  vim.keymap.set("n", "<C-t>", _8_)
-  local function _9_()
-    return list:prev()
-  end
-  vim.keymap.set("n", "<C-S-P>", _9_)
-  local function _10_()
-    return list:next()
-  end
-  return vim.keymap.set("n", "<C-S-N>", _10_)
+  return harpoon.ui:toggle_quick_menu(harpoon:list())
 end
-return {{"ThePrimeagen/harpoon", branch = "harpoon2", dependencies = {"nvim-lua/plenary.nvim"}, config = _1_, init = _2_}}
+local function _3_()
+  return hlist():select(1)
+end
+local function _4_()
+  return hlist():select(2)
+end
+local function _5_()
+  return hlist():select(3)
+end
+local function _6_()
+  return hlist():select(4)
+end
+local function _7_()
+  return hlist():prev()
+end
+local function _8_()
+  return hlist():next()
+end
+return {{"ThePrimeagen/harpoon", branch = "harpoon2", dependencies = {"nvim-lua/plenary.nvim"}, opts = {}, keys = {{"<leader>a", _1_, desc = "Harpoon: mark file"}, {"<C-q>", _2_, desc = "Harpoon: menu"}, {"<leader>1", _3_, desc = "Harpoon: file 1"}, {"<leader>2", _4_, desc = "Harpoon: file 2"}, {"<leader>3", _5_, desc = "Harpoon: file 3"}, {"<leader>4", _6_, desc = "Harpoon: file 4"}, {"<C-S-P>", _7_, desc = "Harpoon: previous"}, {"<C-S-N>", _8_, desc = "Harpoon: next"}}}}

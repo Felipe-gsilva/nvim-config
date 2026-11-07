@@ -1,7 +1,6 @@
 [{1 :nvim-telescope/telescope.nvim
   :dependencies [:nvim-telescope/telescope-ui-select.nvim
                  {1 :nvim-telescope/telescope-fzf-native.nvim :build "make"}
-                 :nvim-lua/popup.nvim
                  :nvim-lua/plenary.nvim]
   :init (fn []
           (vim.keymap.set :n :<C-p> ":lua require('telescope.builtin').find_files()<CR>" {:noremap true})

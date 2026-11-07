@@ -17,10 +17,21 @@
        :ruler true
        :number true
        :relativenumber true
+       :signcolumn "yes"
        :termguicolors true
        :conceallevel 2 }]
   (each [option value (pairs options)]
     (core.assoc vim.o option value)))
+
+;file windows always get the gutter back: the dashboard turns numbers and the
+;sign column off in its window, and a file opened from it would inherit that
+(vim.api.nvim_create_autocmd :BufWinEnter
+  {:group (vim.api.nvim_create_augroup :file-gutter {:clear true})
+   :callback (fn []
+               (when (and (= vim.bo.buftype "") (not= vim.bo.filetype "dashboard"))
+                 (set vim.wo.number vim.go.number)
+                 (set vim.wo.relativenumber vim.go.relativenumber)
+                 (set vim.wo.signcolumn vim.go.signcolumn)))})
 
 ;setting vim.g options
 (set vim.g.loaded_perl_provider 0)
@@ -37,6 +48,6 @@
   (vim.api.nvim_create_autocmd :TextYankPost
     {:group yank_group
      :pattern "*"
-     :callback (fn [] (vim.highlight.on_yank {:higroup :IncSearch :timeout 150}))}))
+     :callback (fn [] (vim.hl.on_yank {:higroup :IncSearch :timeout 150}))}))
 
 {}

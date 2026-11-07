@@ -35,7 +35,6 @@
   :name :flexoki
   :lazy false
   :priority 1000
-  :dependencies [:norcalli/nvim-colorizer.lua]
   :config (fn []
             (apply-mode)
             (watch))}]

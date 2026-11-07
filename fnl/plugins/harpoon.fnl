@@ -1,19 +1,17 @@
+;; <leader>1-4 jump to marked files (keeps <C-w> windows and <C-r> redo intact)
+(fn hlist [] (: (require :harpoon) :list))
+
 [{1 :ThePrimeagen/harpoon
   :branch "harpoon2"
   :dependencies [:nvim-lua/plenary.nvim]
-  :config (fn []
-            (let [harpoon (require :harpoon)]
-              (harpoon.setup {})))
-  :init (fn []
-          (local harpoon (require :harpoon))
-          (local list (harpoon:list))
-
-          ;; Keymaps with proper API calls
-          (vim.keymap.set :n :<leader>a (fn [] (list:add)))
-          (vim.keymap.set :n :<C-q> (fn [] (harpoon.ui:toggle_quick_menu list)))
-          (vim.keymap.set :n :<C-w> (fn [] (list:select 1)))
-          (vim.keymap.set :n :<C-e> (fn [] (list:select 2)))
-          (vim.keymap.set :n :<C-r> (fn [] (list:select 3)))
-          (vim.keymap.set :n :<C-t> (fn [] (list:select 4)))
-          (vim.keymap.set :n :<C-S-P> (fn [] (list:prev)))
-          (vim.keymap.set :n :<C-S-N> (fn [] (list:next))))}]
+  :opts {}
+  :keys [{1 :<leader>a 2 #(: (hlist) :add) :desc "Harpoon: mark file"}
+         {1 :<C-q> 2 #(let [harpoon (require :harpoon)]
+                        (harpoon.ui:toggle_quick_menu (harpoon:list)))
+          :desc "Harpoon: menu"}
+         {1 :<leader>1 2 #(: (hlist) :select 1) :desc "Harpoon: file 1"}
+         {1 :<leader>2 2 #(: (hlist) :select 2) :desc "Harpoon: file 2"}
+         {1 :<leader>3 2 #(: (hlist) :select 3) :desc "Harpoon: file 3"}
+         {1 :<leader>4 2 #(: (hlist) :select 4) :desc "Harpoon: file 4"}
+         {1 :<C-S-P> 2 #(: (hlist) :prev) :desc "Harpoon: previous"}
+         {1 :<C-S-N> 2 #(: (hlist) :next) :desc "Harpoon: next"}]}]
