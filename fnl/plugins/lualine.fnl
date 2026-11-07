@@ -27,7 +27,7 @@
   :config (fn []
             (let [lualine (require :lualine)]
               (lualine.setup
-                {:options {:theme "ayu_dark"
+                {:options {:theme "auto"
                            :icons_enabled true
                            :section_separators ["" ""]
                            :component_separators ["" ""]}
