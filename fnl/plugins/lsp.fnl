@@ -62,7 +62,9 @@
 
             ((. (require :mason) :setup) {})
             ;; installs the servers and calls vim.lsp.enable for them
-            ((. (require :mason-lspconfig) :setup) {:ensure_installed servers})
+            ;; rust_analyzer is installed here but started by rustaceanvim (rust.fnl)
+            ((. (require :mason-lspconfig) :setup) {:ensure_installed servers
+                                                     :automatic_enable {:exclude [:rust_analyzer]}})
             (let [mti (require :mason-tool-installer)]
               (mti.setup {:ensure_installed tools})
               ;; its own check hooks VimEnter, which has passed when this

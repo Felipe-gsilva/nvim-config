@@ -47,7 +47,7 @@ local function _5_()
   end
   vim.lsp.config("clojure_lsp", {before_init = _6_, root_dir = _7_})
   require("mason").setup({})
-  require("mason-lspconfig").setup({ensure_installed = servers})
+  require("mason-lspconfig").setup({ensure_installed = servers, automatic_enable = {exclude = {"rust_analyzer"}}})
   do
     local mti = require("mason-tool-installer")
     mti.setup({ensure_installed = tools})

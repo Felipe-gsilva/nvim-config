@@ -4,13 +4,16 @@
                  :antoinemadec/FixCursorHold.nvim
                  :nvim-treesitter/nvim-treesitter
                  :nvim-neotest/neotest-jest
-                 :nvim-neotest/neotest-python]
+                 :nvim-neotest/neotest-python
+                 :mrcjkb/rustaceanvim]
   :config (fn []
             (let [neotest (require :neotest)
                   jest (require :neotest-jest)
                   python (require :neotest-python)]
               (neotest.setup
-                {:adapters [(jest {}) (python {:runner :pytest})]})))
+                {:adapters [(jest {})
+                            (python {:runner :pytest})
+                            (require :rustaceanvim.neotest)]})))
   :keys [{1 :<leader>tr 2 (fn [] ((. (require :neotest) :run :run))) :desc "Run Nearest Test"}
          {1 :<leader>tf 2 (fn [] ((. (require :neotest) :run :run) (vim.fn.expand "%"))) :desc "Run File Tests"}
          {1 :<leader>ts 2 (fn [] ((. (require :neotest) :run :run) (vim.fn.getcwd))) :desc "Run Test Suite"}

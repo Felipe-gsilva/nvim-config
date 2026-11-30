@@ -16,6 +16,7 @@ Este documento é a referência única da sua configuração, organizado por flu
 7. [Testes automatizados (Neotest)](#7-testes-automatizados-neotest)
 8. [Escrita, Markdown e LaTeX](#8-escrita-markdown-e-latex)
 9. [Objetos de texto e atalhos essenciais do Vim](#9-objetos-de-texto-e-atalhos-essenciais-do-vim)
+10. [Claude Code](#10-claude-code)
 
 ---
 
@@ -74,6 +75,7 @@ Adiciona, altera ou remove aspas, parênteses, colchetes e tags:
 | Rust | rustfmt (vem com o Rust) |
 | Bash/sh | shfmt (indentação de 2 espaços) |
 | LaTeX | latexindent (vem com `texlive-binextra`) |
+| Fennel | fnlfmt (pacote `fnlfmt` do pacman) |
 | Clojure, C/C++ e o resto | o formatador do próprio LSP |
 
   Os formatadores são instalados automaticamente pelo Mason (`mason-tool-installer`) na primeira vez que um arquivo é aberto. Para conferir o que vai rodar no arquivo atual: **`:ConformInfo`**.
@@ -185,6 +187,14 @@ Um *buffer* é um arquivo carregado na memória; uma *janela* é só a visão de
 * **Mensagem inline**: Na linha do cursor, o texto completo dos erros aparece logo abaixo dela (*virtual lines*); nas outras linhas fica só o ícone na coluna de sinais.
 * **ESLint**: Em projetos JS/TS com configuração do ESLint (`eslint.config.js`, `.eslintrc*`), os avisos de lint aparecem junto com os erros do TypeScript, e `<leader>la` oferece os *fixes* automáticos.
 
+### Rust (`rustaceanvim`)
+Em Rust, o rust-analyzer é iniciado pelo rustaceanvim (e não pelo lspconfig). Todos os atalhos acima funcionam, e ele acrescenta comandos próprios:
+* **`:RustLsp runnables`** / **`:RustLsp testables`**: Escolhe e roda um binário, exemplo ou teste do projeto.
+* **`:RustLsp explainError`**: Explica o erro do compilador sob o cursor (o texto do `rustc --explain`).
+* **`:RustLsp renderDiagnostic`**: Mostra o diagnóstico como o `cargo build` imprime, com as setas no código.
+* **`:RustLsp expandMacro`**: Mostra a expansão da macro sob o cursor.
+* **`:RustLsp openDocs`**: Abre a documentação do símbolo no docs.rs.
+
 ### Lista de diagnósticos rica (`trouble.nvim`)
 * **`<leader>xx`**: Abre o painel inferior com todos os erros e avisos do projeto agrupados por arquivo.
 * **`<leader>xX`**: Mostra diagnósticos apenas do arquivo atual.
@@ -273,7 +283,7 @@ A interface do DAP UI abre sozinha quando a sessão começa e fecha quando o pro
 
 ## 7. Testes automatizados (Neotest)
 
-Executa testes diretamente no Neovim sem precisar alternar para o terminal. Adaptadores configurados: **Jest** (JS/TS) e **pytest** (Python; o `pytest` precisa estar instalado na venv do projeto).
+Executa testes diretamente no Neovim sem precisar alternar para o terminal. Adaptadores configurados: **Jest** (JS/TS), **pytest** (Python; o `pytest` precisa estar instalado na venv do projeto) e **cargo test** (Rust, via rustaceanvim; os testes aparecem depois que o rust-analyzer termina de indexar o projeto).
 * **`<leader>tr`**: Executa o teste mais próximo sob o cursor (*nearest*).
 * **`<leader>tf`**: Executa todos os testes do arquivo atual (*file*).
 * **`<leader>ts`**: Executa toda a suíte de testes do projeto (*suite*).
@@ -384,3 +394,37 @@ Em arquivos `.tex`, `ac`/`ic` continuam sendo os de comando do VimTeX (ver seç�
 * **`]F` / `[F`**: Fim da próxima / anterior função.
 * **`]k` / `[k`**: Próxima / anterior classe.
 * Todos entram na *jumplist*: **`<C-o>`** volta para onde você estava.
+
+---
+
+## 10. Claude Code
+
+Integração com o Claude Code via `claudecode.nvim`, que usa o mesmo protocolo da extensão oficial do VS Code: o Claude enxerga o arquivo aberto e o trecho selecionado, e as edições que ele propõe abrem como **diff no Neovim** para você aceitar ou rejeitar.
+
+### Dois jeitos de usar
+* **Dentro do Neovim**: **`<leader>ac`** abre o `claude` num split à direita (40% da largura). Aperte de novo para esconder; a sessão continua rodando.
+* **Num painel do tmux**: Rode `claude` em outro painel, na mesma pasta do projeto, e digite **`/ide`** para conectar a este Neovim (ou abra direto com `claude --ide`). O servidor sobe junto com o Neovim, então funciona a qualquer momento.
+
+### Atalhos
+* **`<leader>ac`**: Abre / esconde o Claude.
+* **`<leader>af`**: Foca a janela do Claude (abre se estiver fechada).
+* **`<leader>ar`**: Escolhe uma sessão anterior para retomar (`claude --resume`).
+* **`<leader>aC`**: Continua a última sessão (`claude --continue`).
+* **`<leader>am`**: Escolhe o modelo.
+* **`<leader>ab`**: Adiciona o arquivo atual ao contexto da conversa.
+* **`<leader>as`** (modo visual): Envia a seleção ao Claude. No Neo-tree, adiciona o arquivo sob o cursor.
+
+### Revisando as edições
+Quando o Claude propõe uma mudança, ela abre como diff (original × proposta). Você pode editar a proposta antes de decidir:
+* **`<leader>aa`**: Aceita o diff (o arquivo é salvo com a mudança).
+* **`<leader>ad`**: Rejeita o diff (o Claude é avisado e pode tentar outra abordagem).
+
+### Dentro da janela do Claude (modo terminal)
+As teclas vão para o Claude, inclusive `<Esc>`. Para sair:
+* **`<C-h>`**: Sai do terminal e vai para a janela (ou o painel do tmux) à esquerda.
+* **`<C-q>`**: Sai do modo terminal e fica na janela do Claude (para rolar e copiar com os movimentos do Vim). **`i`** volta a digitar.
+* **`<C-\><C-n>`**: O jeito nativo do Neovim de sair do modo terminal, sempre funciona.
+* `<C-j>`, `<C-k>` e `<C-l>` continuam com o Claude (nova linha, apagar até o fim, redesenhar).
+
+### Diagnóstico
+* **`:ClaudeCodeStatus`**: Mostra se o servidor está rodando e se há um Claude conectado.

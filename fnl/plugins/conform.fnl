@@ -22,6 +22,8 @@
                             :rust [:rustfmt]
                             :sh [:shfmt]
                             :bash [:shfmt]
-                            :tex [:latexindent]}
+                            :tex [:latexindent]
+                            ;; fnlfmt and latexindent come from pacman (fnlfmt, texlive-binextra)
+                            :fennel [:fnlfmt]}
          ;; clojure, c/c++ and the rest fall back to the LSP formatter
          :formatters {:shfmt {:prepend_args ["-i" "2"]}}}}]

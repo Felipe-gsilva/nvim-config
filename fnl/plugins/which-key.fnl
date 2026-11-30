@@ -2,7 +2,8 @@
 [{1 :folke/which-key.nvim
   :event :VeryLazy
   :opts {:preset :modern
-         :spec [{1 :<leader>b :group "buffers"}
+         :spec [{1 :<leader>a :group "AI (Claude Code)"}
+                {1 :<leader>b :group "buffers"}
                 {1 :<leader>c :group "code"}
                 {1 :<leader>d :group "debug (DAP)"}
                 {1 :<leader>e :group "eval (Conjure)"}
