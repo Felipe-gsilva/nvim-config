@@ -1,4 +1,4 @@
-[{1 :norcalli/nvim-colorizer.lua
-  :dependencies [] 
-  :config (fn [] (let [color (require :colorizer)]
-                   (color.setup {})))}]
+;; catgoose's fork: norcalli/nvim-colorizer.lua is unmaintained
+[{1 :catgoose/nvim-colorizer.lua
+  :event [:BufReadPost :BufNewFile]
+  :opts {}}]

@@ -8,4 +8,4 @@ local function _1_()
   vim.keymap.set("n", "<leader>er", ":ConjureEvalCurrentForm<CR>", {desc = "Conjure: eval form"})
   return vim.keymap.set("n", "<leader>sv", ":ConjureLogVSplit<CR>", {noremap = true, silent = true, desc = "Conjure: log split"})
 end
-return {{"Olical/conjure", branch = "master", init = _1_}}
+return {{"Olical/conjure", ft = {"clojure", "fennel", "lisp", "janet", "racket", "scheme"}, init = _1_}}

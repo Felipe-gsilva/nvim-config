@@ -1,5 +1,6 @@
 [{1 :Olical/conjure
-  :branch "master"
+  ;; master is frozen (last commit asks users to move to main)
+  :ft [:clojure :fennel :lisp :janet :racket :scheme]
   :init (fn []
           (set vim.g.conjure#mapping#doc_word "K")
           (set vim.g.conjure#client#clojure#nrepl#eval#auto_require false)
