@@ -14,7 +14,7 @@ For a complete reference of shortcuts, plugin commands, and workflows organized 
 * **Modern Completion & LSP:** Powered by [blink.cmp](https://github.com/Saghen/blink.cmp) for fast fuzzy-matching, full LSP integration via `nvim-lspconfig` and Mason, plus rich diagnostics with [trouble.nvim](https://github.com/folke/trouble.nvim).
 * **Interactive Evaluation:** Seamless REPL workflow powered by [Conjure](https://github.com/Olical/conjure) for Fennel, Clojure, and Common Lisp.
 * **Debugging (DAP):** Integrated step-debugging and UI via [nvim-dap](https://github.com/mfussenegger/nvim-dap) and [nvim-dap-ui](https://github.com/rcarriga/nvim-dap-ui).
-* **Fast Navigation & Motion:** Ultra-fast on-screen jumping with [flash.nvim](https://github.com/folke/flash.nvim), symbol outline with [aerial.nvim](https://github.com/stevearc/aerial.nvim), file pinning with [Harpoon 2](https://github.com/ThePrimeagen/harpoon), and [tmux-navigator](https://github.com/christoomey/vim-tmux-navigator) pane integration.
+* **Fast Navigation & Motion:** Ultra-fast on-screen jumping with [flash.nvim](https://github.com/folke/flash.nvim), symbol outline with [aerial.nvim](https://github.com/stevearc/aerial.nvim), and [tmux-navigator](https://github.com/christoomey/vim-tmux-navigator) pane integration.
 * **Technical Writing & Math:** Real-time in-buffer markdown rendering with [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim), inline ASCII/Unicode math previews with [nabla.nvim](https://github.com/jbyuki/nabla.nvim), and bidirectional LaTeX SyncTeX compilation with [VimTeX](https://github.com/lervag/vimtex) and Zathura.
 
 ---

@@ -1,7 +1,7 @@
 [{1 :nvim-neo-tree/neo-tree.nvim
    :branch "v3.x"
+   :cmd :Neotree
    :dependencies [:nvim-lua/plenary.nvim
                   :nvim-tree/nvim-web-devicons
                   :MunifTanjim/nui.nvim]
-   :config (fn []
-             (vim.keymap.set :n "<leader>ff" ":Neotree toggle<CR>" {:noremap true :silent true}))}]
+   :keys [{1 :<leader>ff 2 "<cmd>Neotree toggle<CR>" :desc "File tree"}]}]

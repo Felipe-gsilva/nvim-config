@@ -2,6 +2,8 @@
 
 Este documento é a referência única da sua configuração, organizado por fluxo de trabalho. Ele reúne os plugins configurados e os comandos nativos essenciais para navegação, edição de código, desenvolvimento Lisp/Fennel, depuração, testes e escrita técnica (Markdown e LaTeX).
 
+> **Esqueceu um atalho?** Aperte `<leader>` (Espaço) e espere: o **which-key** mostra um menu com todos os atalhos disponíveis, agrupados por prefixo (`b` buffers, `d` debug, `f` find, `g` git, `h` hunks, `l` LSP, `t` testes, `x` Trouble...). Funciona também com `g`, `[`, `]`, `z` e `"`. **`<leader>?`** mostra só os atalhos do buffer atual.
+
 ---
 
 ## Índice
@@ -25,6 +27,7 @@ Pulos rápidos para qualquer palavra visível na tela sem precisar contar linhas
   * *Observação sobre a tecla `s`:* No Vim padrão, `s` substitui o caractere sob o cursor (equivalente a `cl`). O Flash assume essa tecla nos modos Normal, Visual e Operador por ser uma tecla central e ergonômica. Se você precisar do comportamento tradicional de substituir um único caractere, use **`cl`** (ou `xi`).
 * **`S`**: Seleção por escopo sintático via Tree-sitter. Pressione repetidamente para expandir a seleção do bloco de código (da palavra para a expressão, função ou classe).
 * **`r` (em modo operador)**: Salto remoto. Por exemplo, `yr` + 2 letras permite copiar uma palavra distante sem tirar o cursor de onde você está.
+* **`R` (em modo operador ou visual)**: Busca via Tree-sitter. Digite o padrão e selecione o nó sintático inteiro que contém o resultado (por exemplo, `yR` + padrão copia a expressão toda).
 
 ### Estrutura do arquivo e símbolos (`aerial.nvim`)
 Exibe a árvore de símbolos (funções, classes, seções de Markdown):
@@ -97,14 +100,42 @@ Substitui várias ocorrências de uma palavra sem precisar escrever expressões 
 ### Explorador de arquivos (`neo-tree.nvim`)
 * **`<leader>ff`**: Abre ou fecha a barra lateral da árvore de arquivos.
 
-### Marcadores de alta frequência (`harpoon`)
-Para alternar instantaneamente entre até 4 arquivos principais de trabalho:
-* **`<leader>a`**: Adiciona o arquivo atual à lista do Harpoon.
-* **`<C-w>`**: Pula para o 1º arquivo fixado.
-* **`<C-e>`**: Pula para o 2º arquivo fixado.
-* **`<C-r>`**: Pula para o 3º arquivo fixado.
-* **`<C-t>`**: Pula para o 4º arquivo fixado.
-* **`<C-q>`**: Abre o menu flutuante do Harpoon para visualizar ou reorganizar a lista.
+### Git (`gitsigns.nvim` + `vim-fugitive`)
+Trechos alterados (*hunks*) aparecem na coluna de sinais à esquerda.
+* **`]h` / `[h`**: Pula para o próximo / anterior trecho alterado.
+* **`<leader>hp`**: Mostra a prévia do trecho (o que mudou em relação ao último commit).
+* **`<leader>hs`**: Faz stage do trecho (de novo para desfazer). No modo visual, só das linhas selecionadas.
+* **`<leader>hr`**: Descarta as alterações do trecho (também funciona no modo visual).
+* **`<leader>hS` / `<leader>hR`**: Faz stage / descarta o arquivo inteiro.
+* **`<leader>hb`**: Blame completo da linha atual em janela flutuante.
+* **`<leader>hB`**: Liga/desliga o blame inline no fim da linha.
+* **`ih`** (objeto de texto): O trecho alterado sob o cursor, por exemplo `dih` ou `vih`.
+* **`<leader>gg`**: Abre o status do Git (fugitive). Nele, `s` faz stage, `u` desfaz o stage, `=` mostra o diff, `cc` faz commit.
+* **`<leader>gd`**: Diff do arquivo atual em split vertical.
+* **`<leader>gB`**: Blame do arquivo inteiro.
+
+### Busca e substituição no projeto (`nvim-spectre`)
+* **`:Spectre`**: Abre o painel de busca e substituição em todos os arquivos do projeto (sem atalho configurado).
+
+### Buffers (arquivos abertos)
+Um *buffer* é um arquivo carregado na memória; uma *janela* é só a visão de um buffer. Fechar a janela (`:q`) não fecha o buffer.
+
+**Listar o que está aberto**
+* **`<leader>fb`**: Lista os buffers no Telescope com busca fuzzy. Dentro dele, **`<C-d>`** fecha o buffer selecionado.
+* **`:ls`**: Lista nativa. `%` marca o buffer atual, `#` o alternativo (anterior) e `+` os que têm alterações não salvas.
+
+**Abrir e trocar**
+* **`<C-p>`** (Telescope) ou **`<leader>ff`** (Neo-tree): Abre um arquivo procurando por nome ou pela árvore.
+* **`:e caminho/arquivo`**: Abre um arquivo pelo caminho.
+* **`]b` / `[b`**: Vai para o próximo / anterior buffer da lista (equivalem a `:bn` / `:bp`).
+* **`<leader>bb`**: Alterna com o último buffer usado (mesmo que `<C-^>`).
+* **`:b 3`** ou **`:b nome<Tab>`**: Vai para um buffer pelo número ou por parte do nome.
+
+**Fechar**
+* **`<leader>bd`**: Fecha o buffer atual (avisa se houver alterações não salvas).
+* **`<leader>bD`**: Fecha o buffer atual descartando as alterações.
+* **`<leader>bo`**: Fecha todos os outros buffers, preservando os que têm alterações não salvas.
+* **`:3,5bd`**: Fecha um intervalo de buffers pelo número.
 
 ### Sessões de trabalho (`persistence.nvim`)
 * **`<leader>qs`**: Restaura a sessão do projeto atual (reabre todos os buffers e splits na posição onde você parou).
@@ -113,6 +144,7 @@ Para alternar instantaneamente entre até 4 arquivos principais de trabalho:
 
 ### Integração Neovim e Tmux (`vim-tmux-navigator`)
 * **`<C-h>`**, **`<C-j>`**, **`<C-k>`**, **`<C-l>`**: Navega de forma contínua entre os splits do Neovim e os painéis do Tmux usando as mesmas teclas direcionais.
+* **`<C-\>`**: Volta para o split ou painel anterior.
 
 ---
 
@@ -120,7 +152,7 @@ Para alternar instantaneamente entre até 4 arquivos principais de trabalho:
 
 ### LSP (Navegação de código)
 * **`gd`**: Pula para a definição do símbolo sob o cursor.
-* **`K`**: Exibe a documentação flutuante do símbolo (*hover*).
+* **`K`**: Exibe a documentação flutuante do símbolo (*hover*). Em Clojure e Fennel, o `K` é do Conjure (ver seção 5).
 * **`<leader>ld`**: Pula para a declaração do símbolo.
 * **`<leader>lt`**: Pula para a definição de tipo.
 * **`<leader>lh`**: Exibe a ajuda de assinatura da função (*signature help*).
@@ -130,7 +162,9 @@ Para alternar instantaneamente entre até 4 arquivos principais de trabalho:
 * **`<leader>lw`**: Lista todos os diagnósticos do workspace no Telescope.
 * **`<leader>lr`**: Lista todas as referências do símbolo no Telescope.
 * **`<leader>li`**: Lista implementações no Telescope.
-* **`[d` / `]d`**: Pula para o diagnóstico anterior ou seguinte.
+* **`<leader>lq`**: Envia os diagnósticos do buffer para a Location List.
+* **`<leader>lj` / `<leader>lk`**: Pula para o diagnóstico seguinte / anterior, já abrindo a janela flutuante com a mensagem.
+* **`[d` / `]d`**: Pula para o diagnóstico anterior ou seguinte (padrão do Neovim, sem a janela flutuante).
 
 ### Lista de diagnósticos rica (`trouble.nvim`)
 * **`<leader>xx`**: Abre o painel inferior com todos os erros e avisos do projeto agrupados por arquivo.
@@ -140,20 +174,21 @@ Para alternar instantaneamente entre até 4 arquivos principais de trabalho:
 
 ### Sugestões e Autocompletion
 
-A sua configuração possui dois sistemas de autocompletion, dependendo do contexto:
-
-#### No código em geral (`blink.cmp`)
+#### Menu de sugestões (`blink.cmp`)
+Único menu de autocompletion, em todos os tipos de arquivo:
 * **`<Tab>`**: Seleciona a próxima sugestão da lista.
 * **`<CR>`** (Enter): Confirma a sugestão selecionada.
 * **`<C-Space>`**: Dispara manualmente o menu de sugestões.
+* **`<C-e>`**: Fecha o menu.
 
-#### No CoC (`coc.nvim` / LTeX para Markdown e LaTeX)
-Quando o menu de sugestões do CoC estiver aberto na tela, use as teclas nativas de popup do Vim:
-* **`<C-n>`** (Ctrl + n): Pula para a **próxima** sugestão.
-* **`<C-p>`** (Ctrl + p): Volta para a sugestão **anterior**.
-* **`<Down>` / `<Up>`**: Navega para baixo ou para cima na lista.
-* **`<C-y>`** (Ctrl + y): **Aceita / confirma** a sugestão selecionada.
-* **`<C-e>`** (Ctrl + e): **Fecha / cancela** o menu de sugestões.
+#### Sugestões inline do Copilot (`copilot.lua`)
+Ativo apenas em JavaScript, TypeScript e Python; a sugestão aparece em texto fantasma no modo de inserção:
+* **`<C-j>`**: Aceita a sugestão.
+* **`<C-n>` / `<C-p>`**: Alterna para a próxima / anterior sugestão.
+
+#### Gramática e ortografia em Markdown e LaTeX (`coc.nvim` + LTeX)
+O CoC só roda o LTeX em arquivos `.md` e `.tex` e não abre menu próprio de sugestões (fica para o blink.cmp). Os erros aparecem como diagnósticos:
+* **`<leader>la`**: Nesses arquivos, mostra as correções sugeridas pelo LTeX para o erro sob o cursor.
 
 ---
 
@@ -168,12 +203,15 @@ O Conjure conecta o Neovim ao ambiente interativo das linguagens Lisp (Fennel, C
 * **`<leader>sv`**: Abre o log de saídas e resultados do REPL em um split vertical.
 * **`K`**: Consulta a documentação da palavra sob o cursor diretamente no REPL.
 
-### Comandos do REPL interativo
-* `,h`: Mostra o menu de ajuda do REPL.
-* `,q`: Encerra a sessão do REPL.
-* `,r`: Recarrega o módulo atual.
-* `,d`: Mostra a documentação detalhada do símbolo.
-* `,v`: Exibe informações de versão do ambiente.
+### Atalhos padrão do Conjure (`,` = localleader)
+* `,ee`: Avalia a forma sob o cursor.
+* `,er`: Avalia a forma raiz (o top-level que contém o cursor).
+* `,ew`: Avalia a palavra sob o cursor.
+* `,e!`: Avalia a forma e substitui o código pelo resultado.
+* `,E` (modo visual): Avalia a seleção.
+* `,lv` / `,ls`: Abre o log em split vertical / horizontal.
+* `,lq`: Fecha as janelas de log.
+* `gd`: Vai para a definição (quando o cliente suporta).
 
 ### Formas essenciais do Fennel
 * `(fn [args] body)`: Define uma função.
@@ -191,8 +229,8 @@ O Conjure conecta o Neovim ao ambiente interativo das linguagens Lisp (Fennel, C
 O DAP (Debug Adapter Protocol) permite definir breakpoints, inspecionar variáveis e navegar passo a passo na execução do código (configurado para GDB/C/C++, Python e outros adaptadores).
 
 ### Pontos de interrupção (Breakpoints)
-* **`<leader>b`**: Alterna um breakpoint na linha atual.
-* **`<leader>B`**: Define um breakpoint condicional (abre um prompt para você digitar a condição).
+* **`<leader>db`**: Alterna um breakpoint na linha atual.
+* **`<leader>dB`**: Define um breakpoint condicional (abre um prompt para você digitar a condição).
 
 ### Controle de fluxo de execução
 * **`<F5>`**: Inicia a sessão de depuração ou continua a execução até o próximo breakpoint.

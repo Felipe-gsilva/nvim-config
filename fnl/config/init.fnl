@@ -19,7 +19,14 @@
        :relativenumber true
        :signcolumn "yes"
        :termguicolors true
-       :conceallevel 2 }]
+       :conceallevel 2
+       ;undo history survives closing the file (undotree relies on it)
+       :undofile true
+       :scrolloff 8
+       :splitright true
+       :splitbelow true
+       :updatetime 250
+       :cursorline true}]
   (each [option value (pairs options)]
     (core.assoc vim.o option value)))
 
@@ -42,6 +49,21 @@
 (vim.keymap.set :n :<C-u> :<C-u>zz)
 (vim.keymap.set :n :n :nzzzv)
 (vim.keymap.set :n :N :Nzzzv)
+
+;buffers: list with <leader>fb (telescope), cycle with ]b / [b (nvim defaults)
+(vim.keymap.set :n :<leader>bd :<cmd>bdelete<CR> {:desc "Close buffer"})
+(vim.keymap.set :n :<leader>bD :<cmd>bdelete!<CR> {:desc "Close buffer (discard changes)"})
+(vim.keymap.set :n :<leader>bb :<C-^> {:desc "Alternate buffer"})
+(vim.keymap.set :n :<leader>bo
+  (fn []
+    ;closes every other listed buffer, keeping the ones with unsaved changes
+    (let [current (vim.api.nvim_get_current_buf)]
+      (each [_ buf (ipairs (vim.api.nvim_list_bufs))]
+        (when (and (not= buf current)
+                   (. vim.bo buf :buflisted)
+                   (not (. vim.bo buf :modified)))
+          (vim.api.nvim_buf_delete buf {})))))
+  {:desc "Close other buffers"})
 
 ;highlight on yank
 (let [yank_group (vim.api.nvim_create_augroup :highlight_yank {:clear true})]

@@ -1,4 +1,5 @@
 [{1 :folke/noice.nvim
+  :event :VeryLazy
   :dependencies [:MunifTanjim/nui.nvim]
   :opts {:views {:cmdline_popup {:position {:row "50%" :col "50%"}
                                  :size {:width "auto" :height "auto"}}

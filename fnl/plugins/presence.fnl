@@ -1,4 +1,5 @@
 [{1 :andweeb/presence.nvim
+  :event :VeryLazy
   :config (fn [] (let [presence (require "presence")]
                    (presence.setup
                      {:auto_update         true

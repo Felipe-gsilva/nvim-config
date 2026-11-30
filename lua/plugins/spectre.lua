@@ -3,4 +3,4 @@ local function _1_()
   local spectre = require("spectre")
   return spectre.setup({})
 end
-return {{"nvim-pack/nvim-spectre", config = _1_}}
+return {{"nvim-pack/nvim-spectre", cmd = "Spectre", config = _1_}}

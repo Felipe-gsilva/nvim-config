@@ -1,3 +1,3 @@
 [{1 :mbbill/undotree
-  :config (fn []
-            (vim.keymap.set :n "<leader>u" ":UndotreeToggle<CR>" {:noremap true :silent true}))}]
+  :cmd :UndotreeToggle
+  :keys [{1 :<leader>u 2 :<cmd>UndotreeToggle<CR> :desc "Undotree"}]}]

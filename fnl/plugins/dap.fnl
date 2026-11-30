@@ -6,8 +6,9 @@
          [:<F1> "<cmd>lua require('dap').step_into()<cr>" {:desc "DAP Step Into"}]
          [:<F2> "<cmd>lua require('dap').step_over()<cr>" {:desc "DAP Step Over"}]
          [:<F3> "<cmd>lua require('dap').step_out()<cr>" {:desc "DAP Step Out"}]
-         [:<leader>b "<cmd>lua require('dap').toggle_breakpoint()<cr>" {:desc "DAP Toggle Breakpoint"}]
-         [:<leader>B #(.. "<cmd>lua require('dap').set_breakpoint(vim.fn.input('Breakpoint condition: '))<cr>") 
+         ;; <leader>b… is the buffer group (config/init.fnl)
+         [:<leader>db "<cmd>lua require('dap').toggle_breakpoint()<cr>" {:desc "DAP Toggle Breakpoint"}]
+         [:<leader>dB #((. (require :dap) :set_breakpoint) (vim.fn.input "Breakpoint condition: "))
           {:desc "DAP Conditional Breakpoint"}]
          [:<leader>dr "<cmd>lua require('dap').repl.open()<cr>" {:desc "DAP Open REPL"}]
          [:<leader>dui "<cmd>lua require('dapui').toggle()<cr>" {:desc "Toggle DAP UI"}]

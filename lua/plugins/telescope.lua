@@ -1,9 +1,9 @@
 -- [nfnl] fnl/plugins/telescope.fnl
 local function _1_()
-  vim.keymap.set("n", "<C-p>", ":lua require('telescope.builtin').find_files()<CR>", {noremap = true})
-  vim.keymap.set("n", "<leader>fg", ":lua require('telescope.builtin').live_grep()<CR>", {noremap = true})
-  vim.keymap.set("n", "<leader>fb", ":lua require('telescope.builtin').buffers()<CR>", {noremap = true})
-  return vim.keymap.set("n", "<leader>fh", ":lua require('telescope.builtin').help_tags()<CR>", {noremap = true})
+  vim.keymap.set("n", "<C-p>", ":lua require('telescope.builtin').find_files()<CR>", {noremap = true, desc = "Find files"})
+  vim.keymap.set("n", "<leader>fg", ":lua require('telescope.builtin').live_grep()<CR>", {noremap = true, desc = "Live grep"})
+  vim.keymap.set("n", "<leader>fb", ":lua require('telescope.builtin').buffers()<CR>", {noremap = true, desc = "Buffers"})
+  return vim.keymap.set("n", "<leader>fh", ":lua require('telescope.builtin').help_tags()<CR>", {noremap = true, desc = "Help tags"})
 end
 local function _2_()
   local telescope = require("telescope")
@@ -15,4 +15,4 @@ local function _2_()
   end
   return pcall(_3_)
 end
-return {{"nvim-telescope/telescope.nvim", dependencies = {"nvim-telescope/telescope-ui-select.nvim", {"nvim-telescope/telescope-fzf-native.nvim", build = "make"}, "nvim-lua/plenary.nvim"}, init = _1_, config = _2_}}
+return {{"nvim-telescope/telescope.nvim", cmd = "Telescope", dependencies = {"nvim-telescope/telescope-ui-select.nvim", {"nvim-telescope/telescope-fzf-native.nvim", build = "make"}, "nvim-lua/plenary.nvim"}, init = _1_, config = _2_}}
