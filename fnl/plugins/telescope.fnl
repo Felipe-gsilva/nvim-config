@@ -1,13 +1,20 @@
+(fn builtin [picker opts]
+  #((. (require :telescope.builtin) picker) opts))
+
 [{1 :nvim-telescope/telescope.nvim
   :cmd :Telescope
   :dependencies [:nvim-telescope/telescope-ui-select.nvim
                  {1 :nvim-telescope/telescope-fzf-native.nvim :build "make"}
                  :nvim-lua/plenary.nvim]
-  :init (fn []
-          (vim.keymap.set :n :<C-p> ":lua require('telescope.builtin').find_files()<CR>" {:noremap true :desc "Find files"})
-          (vim.keymap.set :n :<leader>fg ":lua require('telescope.builtin').live_grep()<CR>" {:noremap true :desc "Live grep"})
-          (vim.keymap.set :n :<leader>fb ":lua require('telescope.builtin').buffers()<CR>" {:noremap true :desc "Buffers"})
-          (vim.keymap.set :n :<leader>fh ":lua require('telescope.builtin').help_tags()<CR>" {:noremap true :desc "Help tags"}))
+  :keys [{1 :<C-p> 2 (builtin :find_files) :desc "Find files"}
+         {1 :<leader>ff 2 (builtin :find_files) :desc "Find files"}
+         {1 :<leader>fg 2 (builtin :live_grep) :desc "Live grep"}
+         {1 :<leader>fw 2 (builtin :grep_string) :mode [:n :x] :desc "Grep word/selection"}
+         {1 :<leader>fb 2 (builtin :buffers) :desc "Buffers"}
+         {1 :<leader>fo 2 (builtin :oldfiles {:only_cwd true}) :desc "Recent files"}
+         {1 :<leader>fr 2 (builtin :resume) :desc "Resume last search"}
+         {1 :<leader>fk 2 (builtin :keymaps) :desc "Keymaps"}
+         {1 :<leader>fh 2 (builtin :help_tags) :desc "Help tags"}]
   :config (fn []
             (let [telescope (require :telescope)
                   themes (require :telescope.themes)]

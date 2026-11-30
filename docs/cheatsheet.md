@@ -33,6 +33,7 @@ Pulos rápidos para qualquer palavra visível na tela sem precisar contar linhas
 Exibe a árvore de símbolos (funções, classes, seções de Markdown):
 * **`<leader>o`** (Espaço + `o`): Abre ou fecha a barra lateral com o sumário de símbolos do arquivo atual.
 * **`{` e `}`**: Pula diretamente para o símbolo ou função anterior/seguinte.
+* **Winbar** (linha no topo de cada janela): Mostra o caminho do arquivo e, à direita, a cadeia de símbolos onde o cursor está (ex.: `classe > método`).
 
 ### Guias de indentação (`indent-blankline.nvim`)
 * Exibe linhas verticais delimitando os blocos de código.
@@ -92,13 +93,17 @@ Substitui várias ocorrências de uma palavra sem precisar escrever expressões 
 ## 3. Navegação global, arquivos e janelas
 
 ### Busca de arquivos e texto (`telescope.nvim`)
-* **`<C-p>`**: Localizador rápido de arquivos no projeto (busca por nome).
+* **`<leader>ff`** ou **`<C-p>`**: Localizador de arquivos no projeto (busca por nome).
 * **`<leader>fg`**: Busca textual no projeto inteiro via Ripgrep (live grep).
+* **`<leader>fw`**: Busca a palavra sob o cursor (ou a seleção, no modo visual) no projeto.
+* **`<leader>fo`**: Arquivos abertos recentemente neste projeto.
+* **`<leader>fr`**: Reabre a última busca do Telescope exatamente onde você parou.
 * **`<leader>fb`**: Lista de buffers abertos para troca rápida.
+* **`<leader>fk`**: Busca entre todos os seus atalhos.
 * **`<leader>fh`**: Busca na documentação e ajuda do Neovim.
 
 ### Explorador de arquivos (`neo-tree.nvim`)
-* **`<leader>ff`**: Abre ou fecha a barra lateral da árvore de arquivos.
+* **`<leader>fe`**: Abre ou fecha a barra lateral da árvore de arquivos.
 
 ### Git (`gitsigns.nvim` + `vim-fugitive`)
 Trechos alterados (*hunks*) aparecem na coluna de sinais à esquerda.
@@ -125,7 +130,7 @@ Um *buffer* é um arquivo carregado na memória; uma *janela* é só a visão de
 * **`:ls`**: Lista nativa. `%` marca o buffer atual, `#` o alternativo (anterior) e `+` os que têm alterações não salvas.
 
 **Abrir e trocar**
-* **`<C-p>`** (Telescope) ou **`<leader>ff`** (Neo-tree): Abre um arquivo procurando por nome ou pela árvore.
+* **`<leader>ff`** / **`<C-p>`** (Telescope) ou **`<leader>fe`** (Neo-tree): Abre um arquivo procurando por nome ou pela árvore.
 * **`:e caminho/arquivo`**: Abre um arquivo pelo caminho.
 * **`]b` / `[b`**: Vai para o próximo / anterior buffer da lista (equivalem a `:bn` / `:bp`).
 * **`<leader>bb`**: Alterna com o último buffer usado (mesmo que `<C-^>`).
@@ -262,16 +267,71 @@ Executa testes (Jest, Vitest, etc.) diretamente no Neovim sem precisar alternar 
 
 ## 8. Escrita, Markdown e LaTeX
 
-### Markdown no Neovim
-* **`render-markdown.nvim`**: Renderiza cabeçalhos, tabelas, caixas de seleção, blocos de código e fórmulas em tempo real no buffer com `conceallevel = 2`. Ao mover o cursor sobre a linha, o texto original é exibido para edição sem atrito.
-* **`nabla.nvim`**:
-  * **`<leader>p`**: Abre uma janela flutuante com a fórmula sob o cursor renderizada em arte ASCII/Unicode.
-  * **`<leader>P`**: Ativa ou desativa o texto virtual (*virtual text*), mostrando a prévia das fórmulas inline diretamente no arquivo.
+Ao abrir um `.md`, `.tex` ou `.txt`, a config liga um modo de prosa: linhas longas quebram visualmente entre palavras (`linebreak`) e **`j` / `k` andam por linha da tela**, não por linha do arquivo. Com contagem (`5j`) continuam pulando linhas reais.
 
-### LaTeX com VimTeX e Zathura (SyncTeX Bidirecional)
-* **`,ll`** (`<localleader>ll`): Inicia a compilação contínua em segundo plano com `latexmk`. Ao salvar (`:w`), o PDF no Zathura é atualizado automaticamente.
-* **`,lv`** (`<localleader>lv`): *Forward search* — foca o visualizador Zathura exatamente na página e linha onde o cursor está posicionado no Neovim.
-* **`Ctrl + Clique Esquerdo` no Zathura**: *Inverse search* — ao clicar em qualquer palavra ou equação no PDF dentro do Zathura, o Neovim salta diretamente para a linha correspondente no arquivo `.tex`.
+### Fluxo de revisão (LTeX: gramática e ortografia)
+O LTeX roda via CoC em Markdown e LaTeX, detecta o idioma sozinho (`"ltex.language": "auto"`) e marca os erros como diagnósticos normais do Neovim. Por isso tudo da seção 4 vale aqui:
+1. **`]d` / `[d`** (ou `<leader>lj` / `<leader>lk`): Vai para o próximo / anterior erro.
+2. **`<leader>le`**: Mostra a explicação do erro em janela flutuante.
+3. **`<leader>la`**: Abre as correções sugeridas. Ali também ficam **"Add to dictionary"** (ensina a palavra ao LTeX), **"Hide false positive"** e **"Disable rule"**.
+4. **`<leader>xX`**: Lista todos os erros do arquivo no Trouble, para revisar de uma vez.
+
+> A primeira abertura de um `.md` ou `.tex` em uma máquina nova demora: o coc-ltex baixa o servidor LTeX (Java) automaticamente.
+
+### Estrutura e navegação no texto
+* **Winbar** (topo da janela): Mostra o caminho do arquivo e a seção/subseção onde o cursor está.
+* **`<leader>o`**: Sumário lateral (aerial) com os títulos do Markdown ou as seções do LaTeX. **`{` / `}`** pulam para o título anterior/seguinte.
+* **`gd`** sobre um link `[texto](#secao)` ou `[[nota]]` (marksman), ou sobre um `\ref{}` / `\cite{}` (texlab): Vai até o título, arquivo, `\label` ou entrada da bibliografia.
+* **`<leader>lr`** sobre um título ou `\label`: Lista todos os lugares que apontam para ele.
+* **`<leader>ln`** sobre um título ou `\label`: Renomeia e atualiza todas as referências.
+* **`<leader>lf`**: Formata o arquivo (Prettier no Markdown, latexindent no LaTeX).
+
+### Markdown
+* **`render-markdown.nvim`**: Renderiza títulos, tabelas, checkboxes, blocos de código e fórmulas no próprio buffer. Na linha do cursor aparece o texto cru, para editar sem atrito.
+* **`<leader>m`**: Liga/desliga a renderização (útil para ver o Markdown cru do arquivo inteiro).
+* Completion de links e títulos vem do marksman: digite `[](#` ou `[[` e o menu do blink.cmp sugere os destinos.
+
+### Fórmulas (Markdown e LaTeX, `nabla.nvim`)
+* **`<leader>p`**: Abre a fórmula sob o cursor renderizada em ASCII/Unicode numa janela flutuante.
+* **`<leader>P`**: Liga/desliga a prévia de todas as fórmulas inline no arquivo.
+
+### LaTeX: compilação e PDF (VimTeX + Zathura)
+O PDF e os arquivos auxiliares vão para `build/` (compilado com `pdflatex` via `latexmk`). Requer **`latexmk`** e **`pdflatex`** instalados (no Arch: `texlive-basic`, `texlive-latexextra` e `texlive-binextra`).
+* **`,ll`**: Liga/desliga a compilação contínua. A cada `:w` o PDF é recompilado e o Zathura atualiza sozinho.
+* **`,lv`**: *Forward search*: abre o Zathura na página correspondente ao cursor.
+* **`Ctrl + clique`** no Zathura: *Inverse search*: o Neovim pula para a linha do `.tex` correspondente.
+* **`,le`**: Lista erros e avisos da compilação na Quickfix List.
+* **`,lo`**: Mostra a saída bruta do compilador.
+* **`,lk`**: Para a compilação. **`,lc`** limpa os arquivos auxiliares (**`,lC`** apaga também o PDF).
+* **`,lt`**: Sumário navegável do documento (seções, figuras, tabelas, labels).
+* **`,li`**: Informações do projeto (arquivo principal, compilador, status).
+
+### LaTeX: edição (objetos de texto e operadores do VimTeX)
+Os objetos de texto combinam com qualquer operador (`d`, `c`, `y`, `v`):
+
+| Objeto | Seleciona | Exemplo |
+|---|---|---|
+| `ie` / `ae` | Ambiente (`\begin{...}...\end{...}`) | `vae` seleciona o ambiente inteiro |
+| `i$` / `a$` | Fórmula (`$...$`, `\[...\]`, `equation`) | `ci$` reescreve a fórmula |
+| `ic` / `ac` | Comando (`\textbf{...}`) | `dac` apaga o comando e o argumento |
+| `id` / `ad` | Delimitador (`()`, `\left(...\right)`) | `cid` troca o conteúdo |
+| `iP` / `aP` | Seção (`\section` até a próxima) | `yaP` copia a seção |
+
+Operadores prontos (padrão do VimTeX, valem dentro de arquivos `.tex`):
+* **`cse`** / **`dse`**: Troca / remove o ambiente ao redor (ex.: `itemize` → `enumerate`).
+* **`csc`** / **`dsc`**: Troca / remove o comando ao redor (mantém o argumento).
+* **`cs$`** / **`ds$`**: Troca o tipo da fórmula / remove os delimitadores.
+* **`tse`**: Alterna a versão com asterisco (`equation` ↔ `equation*`).
+* **`ts$`**: Alterna entre fórmula inline e em destaque (`$...$` ↔ `\[...\]`).
+* **`tsf`**: Alterna `\frac{a}{b}` ↔ `a/b`.
+* **`tsd`**: Alterna `(...)` ↔ `\left(...\right)`.
+* **`]]`** no modo de inserção: Fecha o ambiente ou delimitador aberto (escreve o `\end{...}` certo).
+
+Movimentos:
+* **`]]` / `[[`**: Próxima / anterior seção.
+* **`]m` / `[m`**: Próximo / anterior início de ambiente.
+* **`]n` / `[n`**: Próxima / anterior fórmula.
+* **`%`**: Pula entre pares correspondentes (`\begin`/`\end`, `\left`/`\right`, chaves).
 
 ---
 

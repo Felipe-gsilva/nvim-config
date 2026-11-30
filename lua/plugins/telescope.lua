@@ -1,9 +1,9 @@
 -- [nfnl] fnl/plugins/telescope.fnl
-local function _1_()
-  vim.keymap.set("n", "<C-p>", ":lua require('telescope.builtin').find_files()<CR>", {noremap = true, desc = "Find files"})
-  vim.keymap.set("n", "<leader>fg", ":lua require('telescope.builtin').live_grep()<CR>", {noremap = true, desc = "Live grep"})
-  vim.keymap.set("n", "<leader>fb", ":lua require('telescope.builtin').buffers()<CR>", {noremap = true, desc = "Buffers"})
-  return vim.keymap.set("n", "<leader>fh", ":lua require('telescope.builtin').help_tags()<CR>", {noremap = true, desc = "Help tags"})
+local function builtin(picker, opts)
+  local function _1_()
+    return require("telescope.builtin")[picker](opts)
+  end
+  return _1_
 end
 local function _2_()
   local telescope = require("telescope")
@@ -15,4 +15,4 @@ local function _2_()
   end
   return pcall(_3_)
 end
-return {{"nvim-telescope/telescope.nvim", cmd = "Telescope", dependencies = {"nvim-telescope/telescope-ui-select.nvim", {"nvim-telescope/telescope-fzf-native.nvim", build = "make"}, "nvim-lua/plenary.nvim"}, init = _1_, config = _2_}}
+return {{"nvim-telescope/telescope.nvim", cmd = "Telescope", dependencies = {"nvim-telescope/telescope-ui-select.nvim", {"nvim-telescope/telescope-fzf-native.nvim", build = "make"}, "nvim-lua/plenary.nvim"}, keys = {{"<C-p>", builtin("find_files"), desc = "Find files"}, {"<leader>ff", builtin("find_files"), desc = "Find files"}, {"<leader>fg", builtin("live_grep"), desc = "Live grep"}, {"<leader>fw", builtin("grep_string"), mode = {"n", "x"}, desc = "Grep word/selection"}, {"<leader>fb", builtin("buffers"), desc = "Buffers"}, {"<leader>fo", builtin("oldfiles", {only_cwd = true}), desc = "Recent files"}, {"<leader>fr", builtin("resume"), desc = "Resume last search"}, {"<leader>fk", builtin("keymaps"), desc = "Keymaps"}, {"<leader>fh", builtin("help_tags"), desc = "Help tags"}}, config = _2_}}

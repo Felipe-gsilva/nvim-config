@@ -40,11 +40,18 @@ local function _4_()
   return nil
 end
 vim.keymap.set("n", "<leader>bo", _4_, {desc = "Close other buffers"})
+local function _6_()
+  vim.wo.linebreak = true
+  vim.wo.breakindent = true
+  vim.keymap.set({"n", "x"}, "j", "v:count == 0 ? 'gj' : 'j'", {buffer = true, expr = true})
+  return vim.keymap.set({"n", "x"}, "k", "v:count == 0 ? 'gk' : 'k'", {buffer = true, expr = true})
+end
+vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("prose", {clear = true}), pattern = {"markdown", "tex", "text"}, callback = _6_})
 do
   local yank_group = vim.api.nvim_create_augroup("highlight_yank", {clear = true})
-  local function _6_()
+  local function _7_()
     return vim.hl.on_yank({higroup = "IncSearch", timeout = 150})
   end
-  vim.api.nvim_create_autocmd("TextYankPost", {group = yank_group, pattern = "*", callback = _6_})
+  vim.api.nvim_create_autocmd("TextYankPost", {group = yank_group, pattern = "*", callback = _7_})
 end
 return {}

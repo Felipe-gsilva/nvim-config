@@ -51,7 +51,7 @@
 - [X] Add highlight on yank and centered navigation keymaps
 - [X] Add session management (persistence.nvim)
 - [ ] Add more snippets for common patterns
-- [ ] Improve startup time
+- [X] Improve startup time (lazy-loading: 29 -> 12 plugins at startup)
 - [ ] Create custom statusline
 
 ## Maintenance

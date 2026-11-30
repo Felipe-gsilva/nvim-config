@@ -1,5 +1,5 @@
 -- [nfnl] fnl/plugins/lsp.fnl
-local servers = {"pyright", "clangd", "html", "clojure_lsp", "ts_ls", "lua_ls"}
+local servers = {"pyright", "clangd", "html", "clojure_lsp", "ts_ls", "lua_ls", "rust_analyzer", "bashls", "texlab", "marksman"}
 local conjure_filetypes = {clojure = true, fennel = true}
 local function on_attach(args)
   local bufnr = args.buf

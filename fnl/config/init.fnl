@@ -65,6 +65,17 @@
           (vim.api.nvim_buf_delete buf {})))))
   {:desc "Close other buffers"})
 
+;prose: long lines wrap at word boundaries and j/k move by screen line
+;(with a count, 5j still jumps real lines)
+(vim.api.nvim_create_autocmd :FileType
+  {:group (vim.api.nvim_create_augroup :prose {:clear true})
+   :pattern [:markdown :tex :text]
+   :callback (fn []
+               (set vim.wo.linebreak true)
+               (set vim.wo.breakindent true)
+               (vim.keymap.set [:n :x] :j "v:count == 0 ? 'gj' : 'j'" {:buffer true :expr true})
+               (vim.keymap.set [:n :x] :k "v:count == 0 ? 'gk' : 'k'" {:buffer true :expr true}))})
+
 ;highlight on yank
 (let [yank_group (vim.api.nvim_create_augroup :highlight_yank {:clear true})]
   (vim.api.nvim_create_autocmd :TextYankPost

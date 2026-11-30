@@ -22,7 +22,12 @@
                 {:options {:theme "auto"
                            :icons_enabled true
                            :section_separators ["" ""]
-                           :component_separators ["" ""]}
+                           :component_separators ["" ""]
+                           ;; no winbar on sidebars, panels and the dashboard
+                           :disabled_filetypes {:winbar [:dashboard :neo-tree :aerial :Trouble :undotree
+                                                         :diff :fugitive :dapui_scopes :dapui_breakpoints
+                                                         :dapui_stacks :dapui_watches :dap-repl :dapui_console
+                                                         :neotest-summary :help :qf]}}
                  :sections {:lualine_a []
                             :lualine_b [[:mode {:upper true}]]
                             :lualine_c [[:branch]
@@ -38,6 +43,9 @@
                                         :filetype]
                             :lualine_y [:encoding]
                             :lualine_z []}
+                 :winbar {:lualine_c [{1 :filename :path 1 :symbols {:modified "●"}}
+                                      {1 :aerial :sep " > "}]}
+                 :inactive_winbar {:lualine_c [{1 :filename :path 1}]}
                  :inactive_sections {:lualine_a []
                                      :lualine_b []
                                      :lualine_c [{1 :filename

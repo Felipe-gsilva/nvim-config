@@ -1,6 +1,7 @@
 ;; Native LSP (nvim 0.11+ vim.lsp.config/enable). mason-lspconfig installs the
 ;; servers and enables them; completion capabilities come from blink.cmp.
-(local servers [:pyright :clangd :html :clojure_lsp :ts_ls :lua_ls])
+(local servers [:pyright :clangd :html :clojure_lsp :ts_ls :lua_ls
+                :rust_analyzer :bashls :texlab :marksman])
 
 ;; conjure provides K (docs) in lisp buffers, keep it there
 (local conjure-filetypes {:clojure true :fennel true})
