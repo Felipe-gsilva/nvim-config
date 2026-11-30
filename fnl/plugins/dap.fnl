@@ -1,5 +1,6 @@
 [{1 :rcarriga/nvim-dap-ui
   :dependencies [:mfussenegger/nvim-dap
+                 :mfussenegger/nvim-dap-python
                  :nvim-neotest/nvim-nio]
   :branch "master"
   :keys [[:<F5> "<cmd>lua require('dap').continue()<cr>" {:desc "DAP Continue"}]
@@ -23,6 +24,10 @@
   :config (fn []
             (local dap (require :dap))
             (local dapui (require :dapui))
+
+            ;; python: debugpy from mason (lsp.fnl installs it)
+            ((. (require :dap-python) :setup)
+             (.. (vim.fn.stdpath :data) "/mason/packages/debugpy/venv/bin/python"))
 
             (set dap.adapters.gdb
                  {:type "executable"
@@ -53,13 +58,13 @@
                         :max_value_lines 100}})
 
             (set dap.listeners.after.event_initialized.dapui_config
-                 [(fn [] (vim.schedule (fn [] (dapui.open))))])
+                 (fn [] (vim.schedule (fn [] (dapui.open)))))
 
             (set dap.listeners.before.event_terminated.dapui_config
-                 [(fn [] (vim.schedule (fn [] (dapui.close))))])
+                 (fn [] (vim.schedule (fn [] (dapui.close)))))
 
             (set dap.listeners.before.event_exited.dapui_config
-                 [(fn [] (vim.schedule (fn [] (dapui.close))))])
+                 (fn [] (vim.schedule (fn [] (dapui.close)))))
 
             ;; C/C++ configurations
             (set dap.configurations.c

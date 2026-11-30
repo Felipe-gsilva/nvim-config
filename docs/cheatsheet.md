@@ -64,7 +64,19 @@ Adiciona, altera ou remove aspas, parênteses, colchetes e tags:
   * `ds$`: Remove os delimitadores `$` de uma fórmula LaTeX.
 
 ### Formatação de código (`conform.nvim`)
-* **`<leader>lf`** ou **`<leader>cf`**: Formata o arquivo atual de forma assíncrona usando o formatador apropriado da linguagem (Prettier para TS/JS/Markdown, Stylua para Lua, Black para Python, Latexindent para LaTeX), com fallback para o LSP se não houver formatador dedicado.
+* **`<leader>lf`** ou **`<leader>cf`**: Formata o arquivo atual de forma assíncrona com o formatador da linguagem:
+
+| Linguagem | Formatador |
+|---|---|
+| JS/TS/JSX, JSON, YAML, Markdown | prettierd (cai para prettier se não houver) |
+| Lua | stylua |
+| Python | isort (ordena imports) e depois black |
+| Rust | rustfmt (vem com o Rust) |
+| Bash/sh | shfmt (indentação de 2 espaços) |
+| LaTeX | latexindent (vem com `texlive-binextra`) |
+| Clojure, C/C++ e o resto | o formatador do próprio LSP |
+
+  Os formatadores são instalados automaticamente pelo Mason (`mason-tool-installer`) na primeira vez que um arquivo é aberto. Para conferir o que vai rodar no arquivo atual: **`:ConformInfo`**.
 
 ### Árvore visual de histórico (`undotree`)
 * **`<leader>u`**: Abre ou fecha o painel visual do Undotree, permitindo navegar por ramificações de edições anteriores mesmo após salvar e reabrir o arquivo.
@@ -170,6 +182,8 @@ Um *buffer* é um arquivo carregado na memória; uma *janela* é só a visão de
 * **`<leader>lq`**: Envia os diagnósticos do buffer para a Location List.
 * **`<leader>lj` / `<leader>lk`**: Pula para o diagnóstico seguinte / anterior, já abrindo a janela flutuante com a mensagem.
 * **`[d` / `]d`**: Pula para o diagnóstico anterior ou seguinte (padrão do Neovim, sem a janela flutuante).
+* **Mensagem inline**: Na linha do cursor, o texto completo dos erros aparece logo abaixo dela (*virtual lines*); nas outras linhas fica só o ícone na coluna de sinais.
+* **ESLint**: Em projetos JS/TS com configuração do ESLint (`eslint.config.js`, `.eslintrc*`), os avisos de lint aparecem junto com os erros do TypeScript, e `<leader>la` oferece os *fixes* automáticos.
 
 ### Lista de diagnósticos rica (`trouble.nvim`)
 * **`<leader>xx`**: Abre o painel inferior com todos os erros e avisos do projeto agrupados por arquivo.
@@ -187,7 +201,7 @@ Um *buffer* é um arquivo carregado na memória; uma *janela* é só a visão de
 * **`<C-e>`**: Fecha o menu.
 
 #### Sugestões inline do Copilot (`copilot.lua`)
-Ativo apenas em JavaScript, TypeScript e Python; a sugestão aparece em texto fantasma no modo de inserção:
+Ativo em todas as linguagens de código; desligado em Markdown, LaTeX, texto, YAML, mensagens de commit e arquivos `.env` (para não enviar segredos). A sugestão aparece em texto fantasma no modo de inserção:
 * **`<C-j>`**: Aceita a sugestão.
 * **`<C-n>` / `<C-p>`**: Alterna para a próxima / anterior sugestão.
 
@@ -231,7 +245,11 @@ O Conjure conecta o Neovim ao ambiente interativo das linguagens Lisp (Fennel, C
 
 ## 6. Depuração (DAP)
 
-O DAP (Debug Adapter Protocol) permite definir breakpoints, inspecionar variáveis e navegar passo a passo na execução do código (configurado para GDB/C/C++, Python e outros adaptadores).
+O DAP (Debug Adapter Protocol) permite definir breakpoints, inspecionar variáveis e navegar passo a passo na execução do código. Configurado para:
+* **C/C++** via GDB (precisa de GDB 14+, que tem o modo `-i dap`). Ao apertar `<F5>` você escolhe entre lançar o programa, anexar a um processo ou a um `gdbserver :1234`.
+* **Python** via debugpy (instalado pelo Mason). Ao apertar `<F5>` num `.py`, escolha **"file"** para depurar o arquivo atual. Se houver uma venv ativa (`$VIRTUAL_ENV`) ou uma pasta `venv`/`.venv` no projeto, o programa roda com o Python dela.
+
+A interface do DAP UI abre sozinha quando a sessão começa e fecha quando o programa termina.
 
 ### Pontos de interrupção (Breakpoints)
 * **`<leader>db`**: Alterna um breakpoint na linha atual.
@@ -255,7 +273,7 @@ O DAP (Debug Adapter Protocol) permite definir breakpoints, inspecionar variáve
 
 ## 7. Testes automatizados (Neotest)
 
-Executa testes (Jest, Vitest, etc.) diretamente no Neovim sem precisar alternar para o terminal:
+Executa testes diretamente no Neovim sem precisar alternar para o terminal. Adaptadores configurados: **Jest** (JS/TS) e **pytest** (Python; o `pytest` precisa estar instalado na venv do projeto).
 * **`<leader>tr`**: Executa o teste mais próximo sob o cursor (*nearest*).
 * **`<leader>tf`**: Executa todos os testes do arquivo atual (*file*).
 * **`<leader>ts`**: Executa toda a suíte de testes do projeto (*suite*).
@@ -347,3 +365,22 @@ Movimentos:
 * `dat`: Deleta a tag HTML/JSX inteira com seu conteúdo ao redor.
 * `vip`: Seleciona todo o parágrafo atual em modo visual.
 * `yap`: Copia o parágrafo inteiro sem mover o cursor.
+
+### Objetos de texto de código (Tree-sitter)
+Entendem a estrutura da linguagem, então funcionam igual em Lua, Python, TS, Rust, C etc. Se o cursor não estiver dentro do alvo, eles pulam para o próximo na linha (*lookahead*).
+
+| Objeto | Seleciona | Exemplo |
+|---|---|---|
+| `af` / `if` | Função inteira / corpo da função | `daf` apaga a função, `yif` copia o corpo |
+| `ac` / `ic` | Classe / corpo da classe | `vac` seleciona a classe |
+| `aa` / `ia` | Argumento (com a vírgula / só o valor) | `daa` remove um argumento da lista, `cia` troca o valor |
+| `ao` / `io` | Laço (`for`, `while`) | `yao` copia o laço |
+| `ai` / `ii` | Condicional (`if`) | `dai` remove o `if` inteiro |
+
+Em arquivos `.tex`, `ac`/`ic` continuam sendo os de comando do VimTeX (ver seção 8).
+
+### Movimentos entre funções e classes
+* **`]f` / `[f`**: Início da próxima / anterior função.
+* **`]F` / `[F`**: Fim da próxima / anterior função.
+* **`]k` / `[k`**: Próxima / anterior classe.
+* Todos entram na *jumplist*: **`<C-o>`** volta para onde você estava.

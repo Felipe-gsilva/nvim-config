@@ -1,7 +1,11 @@
 ;; Native LSP (nvim 0.11+ vim.lsp.config/enable). mason-lspconfig installs the
 ;; servers and enables them; completion capabilities come from blink.cmp.
 (local servers [:pyright :clangd :html :clojure_lsp :ts_ls :lua_ls
-                :rust_analyzer :bashls :texlab :marksman])
+                :rust_analyzer :bashls :texlab :marksman :eslint])
+
+;; formatters (conform.fnl) and debug adapters (dap.fnl), installed by mason
+;; latexindent comes from texlive-binextra (mason's build needs libcrypt.so.1)
+(local tools [:prettierd :stylua :black :isort :shfmt :debugpy])
 
 ;; conjure provides K (docs) in lisp buffers, keep it there
 (local conjure-filetypes {:clojure true :fennel true})
@@ -33,10 +37,13 @@
   :event [:BufReadPre :BufNewFile]
   :dependencies [:williamboman/mason.nvim
                  :williamboman/mason-lspconfig.nvim
+                 :WhoIsSethDaniel/mason-tool-installer.nvim
                  :saghen/blink.cmp]
   :config (fn []
             (vim.diagnostic.config
               {:virtual_text false
+               ;; full message under the cursor's line only, signs elsewhere
+               :virtual_lines {:current_line true}
                :underline true
                :update_in_insert true
                :severity_sort true
@@ -56,6 +63,11 @@
             ((. (require :mason) :setup) {})
             ;; installs the servers and calls vim.lsp.enable for them
             ((. (require :mason-lspconfig) :setup) {:ensure_installed servers})
+            (let [mti (require :mason-tool-installer)]
+              (mti.setup {:ensure_installed tools})
+              ;; its own check hooks VimEnter, which has passed when this
+              ;; loads on the first file opened later
+              (when (= vim.v.vim_did_enter 1) (mti.run_on_start)))
 
             (vim.api.nvim_create_autocmd :LspAttach
               {:group (vim.api.nvim_create_augroup :user-lsp-attach {:clear true})

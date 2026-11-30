@@ -1,5 +1,6 @@
 -- [nfnl] fnl/plugins/lsp.fnl
-local servers = {"pyright", "clangd", "html", "clojure_lsp", "ts_ls", "lua_ls", "rust_analyzer", "bashls", "texlab", "marksman"}
+local servers = {"pyright", "clangd", "html", "clojure_lsp", "ts_ls", "lua_ls", "rust_analyzer", "bashls", "texlab", "marksman", "eslint"}
+local tools = {"prettierd", "stylua", "black", "isort", "shfmt", "debugpy"}
 local conjure_filetypes = {clojure = true, fennel = true}
 local function on_attach(args)
   local bufnr = args.buf
@@ -34,7 +35,7 @@ local function on_attach(args)
   return map("n", "<leader>li", telescope.lsp_implementations, "Implementations")
 end
 local function _5_()
-  vim.diagnostic.config({underline = true, update_in_insert = true, severity_sort = true, signs = {text = {[vim.diagnostic.severity.ERROR] = "\239\129\151", [vim.diagnostic.severity.WARN] = "\239\129\177", [vim.diagnostic.severity.INFO] = "\239\129\154"}}, virtual_text = false})
+  vim.diagnostic.config({virtual_lines = {current_line = true}, underline = true, update_in_insert = true, severity_sort = true, signs = {text = {[vim.diagnostic.severity.ERROR] = "\239\129\151", [vim.diagnostic.severity.WARN] = "\239\129\177", [vim.diagnostic.severity.INFO] = "\239\129\154"}}, virtual_text = false})
   vim.lsp.config("*", {capabilities = require("blink.cmp").get_lsp_capabilities()})
   vim.lsp.config("html", {init_options = {provideFormatter = true}})
   local function _6_(params)
@@ -47,6 +48,14 @@ local function _5_()
   vim.lsp.config("clojure_lsp", {before_init = _6_, root_dir = _7_})
   require("mason").setup({})
   require("mason-lspconfig").setup({ensure_installed = servers})
+  do
+    local mti = require("mason-tool-installer")
+    mti.setup({ensure_installed = tools})
+    if (vim.v.vim_did_enter == 1) then
+      mti.run_on_start()
+    else
+    end
+  end
   return vim.api.nvim_create_autocmd("LspAttach", {group = vim.api.nvim_create_augroup("user-lsp-attach", {clear = true}), callback = on_attach})
 end
-return {{"neovim/nvim-lspconfig", event = {"BufReadPre", "BufNewFile"}, dependencies = {"williamboman/mason.nvim", "williamboman/mason-lspconfig.nvim", "saghen/blink.cmp"}, config = _5_}, {"folke/lazydev.nvim", ft = "lua", opts = {library = {{path = "${3rd}/luv/library", words = {"vim%.uv"}}}}}}
+return {{"neovim/nvim-lspconfig", event = {"BufReadPre", "BufNewFile"}, dependencies = {"williamboman/mason.nvim", "williamboman/mason-lspconfig.nvim", "WhoIsSethDaniel/mason-tool-installer.nvim", "saghen/blink.cmp"}, config = _5_}, {"folke/lazydev.nvim", ft = "lua", opts = {library = {{path = "${3rd}/luv/library", words = {"vim%.uv"}}}}}}
