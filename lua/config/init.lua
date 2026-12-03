@@ -54,4 +54,5 @@ do
   end
   vim.api.nvim_create_autocmd("TextYankPost", {group = yank_group, pattern = "*", callback = _7_})
 end
+require("config.logseq")
 return {}

@@ -83,4 +83,6 @@
      :pattern "*"
      :callback (fn [] (vim.hl.on_yank {:higroup :IncSearch :timeout 150}))}))
 
+(require :config.logseq)
+
 {}

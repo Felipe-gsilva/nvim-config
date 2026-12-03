@@ -53,6 +53,3 @@ nvim --headless "+lua require('nfnl.api')['compile-all-files']()" +qa
 ```
 
 ---
-
-## Related
-* Complete personal dotfiles: [Felipe-gsilva/dotfiles](https://github.com/Felipe-gsilva/dotfiles)

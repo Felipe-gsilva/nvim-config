@@ -37,7 +37,6 @@
   - [X] Add test result visualization & summary panel
 
 ### Project Management & Diagnostics
-- [ ] Add project.nvim
 - [X] Install todo-comments.nvim
 - [X] Add trouble.nvim for diagnostics & problem management
 
