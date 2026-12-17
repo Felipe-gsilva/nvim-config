@@ -20,4 +20,9 @@ vim.loader.enable()
 vim.g.mapleader = " "
 vim.g.maplocalleader = ","
 
-require("lazy").setup("plugins")
+require("lazy").setup("plugins", {
+  -- check for plugin updates in the background (once a day) and notify;
+  -- :Lazy update to apply
+  checker = { enabled = true, frequency = 86400, notify = true },
+  change_detection = { notify = false },
+})

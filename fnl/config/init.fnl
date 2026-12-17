@@ -81,7 +81,8 @@
   (vim.api.nvim_create_autocmd :TextYankPost
     {:group yank_group
      :pattern "*"
-     :callback (fn [] (vim.hl.on_yank {:higroup :IncSearch :timeout 150}))}))
+     ;; vim.hl.on_yank was renamed to hl_op in nvim 0.13
+     :callback (fn [] ((or vim.hl.hl_op vim.hl.on_yank) {:higroup :IncSearch :timeout 150}))}))
 
 (require :config.logseq)
 

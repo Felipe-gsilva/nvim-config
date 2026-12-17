@@ -15,10 +15,11 @@
 ### UI Improvements
 - [X] Add nvim-colorizer.lua for color highlighting
 - [X] Add indent-blankline.nvim for indent guides & scope highlighting
+- [X] Images inside nvim (snacks.image) and pdf/images from neo-tree to zathura/feh
 
 ### Navigation & Motion Enhancements
-- [X] Install harpoon for quick file switching
 - [X] Add aerial.nvim for code outline/symbol navigation
+- [X] Add oil.nvim to edit directories as buffers
 - [X] Add flash.nvim for high-speed motions and treesitter selection
 - [X] Add telescope-fzf-native.nvim for fast C-based fuzzy matching
 
@@ -49,11 +50,12 @@
 ### Quality of Life
 - [X] Add highlight on yank and centered navigation keymaps
 - [X] Add session management (persistence.nvim)
-- [ ] Add more snippets for common patterns
+- [X] LaTeX snippets + autosnippets (fnl/snippets/tex.fnl)
 - [X] Improve startup time (lazy-loading: 29 -> 12 plugins at startup)
 - [ ] Create custom statusline
 
 ## Maintenance
 - [X] Document all custom keybindings and advanced cheatsheet
-- [ ] Regular plugin updates
+- [X] Plugin update checks (lazy.nvim checker, daily)
 - [ ] Configuration cleanup
+  - [X] coc.nvim replaced by native ltex_plus

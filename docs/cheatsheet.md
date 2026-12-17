@@ -2,7 +2,7 @@
 
 Este documento é a referência única da sua configuração, organizado por fluxo de trabalho. Ele reúne os plugins configurados e os comandos nativos essenciais para navegação, edição de código, desenvolvimento Lisp/Fennel, depuração, testes e escrita técnica (Markdown e LaTeX).
 
-> **Esqueceu um atalho?** Aperte `<leader>` (Espaço) e espere: o **which-key** mostra um menu com todos os atalhos disponíveis, agrupados por prefixo (`b` buffers, `d` debug, `f` find, `g` git, `h` hunks, `l` LSP, `t` testes, `x` Trouble...). Funciona também com `g`, `[`, `]`, `z` e `"`. **`<leader>?`** mostra só os atalhos do buffer atual.
+> **Esqueceu um atalho?** Aperte `<leader>` (Espaço) e espere: o **which-key** mostra um menu com todos os atalhos disponíveis, agrupados por prefixo (`b` buffers, `d` debug, `f` find, `g` git, `h` hunks, `l` LSP, `t` testes, `x` Trouble...). Funciona também com `,` (localleader: atalhos do tipo de arquivo, como os `,l…` do VimTeX), `g`, `[`, `]`, `z` e `"`. Atualizações de plugins são checadas uma vez por dia (aparece uma notificação); aplique com **`:Lazy update`**. **`<leader>?`** mostra só os atalhos do buffer atual.
 
 ---
 
@@ -118,6 +118,24 @@ Substitui várias ocorrências de uma palavra sem precisar escrever expressões 
 
 ### Explorador de arquivos (`neo-tree.nvim`)
 * **`<leader>fe`**: Abre ou fecha a barra lateral da árvore de arquivos.
+* **`<CR>`** (Enter) ou duplo clique: Abre o arquivo. **PDF abre no Zathura e imagem no feh**, fora do nvim.
+* **`O`**: Abre qualquer arquivo no app externo (PDF no Zathura, imagem no feh, o resto no `xdg-open`).
+* **`P`**: Prévia do arquivo sob o cursor; imagens aparecem dentro do nvim (snacks.image).
+* **`?`**: Lista todos os atalhos da árvore.
+
+### Diretório como buffer (`oil.nvim`)
+Edita o sistema de arquivos como texto: renomear, mover, criar e apagar viram edições de linha.
+* **`-`**: Abre o diretório do arquivo atual. De novo `-` sobe um nível. `nvim <pasta>` também abre no oil.
+* **`<CR>`**: Abre o arquivo ou entra na pasta. **`<C-p>`**: prévia. **`g.`**: mostra/esconde ocultos. **`g?`**: ajuda.
+* Para renomear, edite o nome na linha; para apagar, `dd`; para criar, escreva uma linha nova (termine com `/` para pasta); para mover, `dd` numa pasta e `p` em outra.
+* **`:w`** aplica as mudanças (o oil mostra o que vai fazer e pede confirmação). Sair sem salvar descarta tudo.
+
+### Imagens dentro do nvim (`snacks.image`)
+Usa o protocolo gráfico do kitty (no tmux precisa de `set -g allow-passthrough on`, já configurado).
+* Abrir um `.png`/`.jpg`/etc. como buffer mostra a imagem.
+* Em Markdown, imagens `![](...)` e fórmulas `$...$` aparecem renderizadas no próprio buffer.
+* Em `.tex` fica desligado (a fórmula renderizada esconde o código enquanto você escreve); lá use o nabla (`<leader>p`).
+* Algo não aparece? **`:checkhealth snacks`**.
 
 ### Git (`gitsigns.nvim` + `vim-fugitive`)
 Trechos alterados (*hunks*) aparecem na coluna de sinais à esquerda.
@@ -205,19 +223,20 @@ Em Rust, o rust-analyzer é iniciado pelo rustaceanvim (e não pelo lspconfig). 
 
 #### Menu de sugestões (`blink.cmp`)
 Único menu de autocompletion, em todos os tipos de arquivo:
-* **`<Tab>`**: Seleciona a próxima sugestão da lista.
+* **`<Tab>`**: Dentro de um snippet, pula para o próximo campo; fora dele, seleciona a próxima sugestão. **`<S-Tab>`** volta. (`<C-n>` / `<C-p>` sempre andam pelo menu.)
 * **`<CR>`** (Enter): Confirma a sugestão selecionada.
 * **`<C-Space>`**: Dispara manualmente o menu de sugestões.
 * **`<C-e>`**: Fecha o menu.
+* **Linha de comando** (`:` e `/`): o menu aparece enquanto você digita comandos, caminhos e palavras do buffer; `<Tab>` / `<S-Tab>` navegam e completam.
 
 #### Sugestões inline do Copilot (`copilot.lua`)
 Ativo em todas as linguagens de código; desligado em Markdown, LaTeX, texto, YAML, mensagens de commit e arquivos `.env` (para não enviar segredos). A sugestão aparece em texto fantasma no modo de inserção:
 * **`<C-j>`**: Aceita a sugestão.
 * **`<C-n>` / `<C-p>`**: Alterna para a próxima / anterior sugestão.
 
-#### Gramática e ortografia em Markdown e LaTeX (`coc.nvim` + LTeX)
-O CoC só roda o LTeX em arquivos `.md` e `.tex` e não abre menu próprio de sugestões (fica para o blink.cmp). Os erros aparecem como diagnósticos:
-* **`<leader>la`**: Nesses arquivos, mostra as correções sugeridas pelo LTeX para o erro sob o cursor.
+#### Gramática e ortografia em Markdown e LaTeX (`ltex_plus`)
+O LTeX+ é um LSP como os outros (instalado pelo Mason, precisa de Java). Os erros aparecem como diagnósticos:
+* **`<leader>la`**: Mostra as correções sugeridas pelo LTeX para o erro sob o cursor (é a code action normal do LSP).
 
 ---
 
@@ -298,13 +317,13 @@ Executa testes diretamente no Neovim sem precisar alternar para o terminal. Adap
 Ao abrir um `.md`, `.tex` ou `.txt`, a config liga um modo de prosa: linhas longas quebram visualmente entre palavras (`linebreak`) e **`j` / `k` andam por linha da tela**, não por linha do arquivo. Com contagem (`5j`) continuam pulando linhas reais.
 
 ### Fluxo de revisão (LTeX: gramática e ortografia)
-O LTeX roda via CoC em Markdown e LaTeX, detecta o idioma sozinho (`"ltex.language": "auto"`) e marca os erros como diagnósticos normais do Neovim. Por isso tudo da seção 4 vale aqui:
+O LTeX+ (`ltex_plus`, LSP nativo) roda em Markdown, LaTeX, BibTeX e mensagens de commit, detecta o idioma sozinho (`language = "auto"`) e marca os erros como diagnósticos normais do Neovim. Por isso tudo da seção 4 vale aqui:
 1. **`]d` / `[d`** (ou `<leader>lj` / `<leader>lk`): Vai para o próximo / anterior erro.
 2. **`<leader>le`**: Mostra a explicação do erro em janela flutuante.
-3. **`<leader>la`**: Abre as correções sugeridas. Ali também ficam **"Add to dictionary"** (ensina a palavra ao LTeX), **"Hide false positive"** e **"Disable rule"**.
+3. **`<leader>la`**: Abre as correções sugeridas. Ali também ficam **"Add to dictionary"** (ensina a palavra ao LTeX), **"Hide false positive"** e **"Disable rule"**. Eles ficam salvos em `spell/ltex/<tipo>.<idioma>.txt` dentro da config (versionados nos dotfiles; dá para editar à mão).
 4. **`<leader>xX`**: Lista todos os erros do arquivo no Trouble, para revisar de uma vez.
 
-> A primeira abertura de um `.md` ou `.tex` em uma máquina nova demora: o coc-ltex baixa o servidor LTeX (Java) automaticamente.
+> Em uma máquina nova o Mason baixa o `ltex-ls-plus` na primeira vez que o LSP carrega; se não aparecer, `:MasonInstall ltex-ls-plus`.
 
 ### Estrutura e navegação no texto
 * **Winbar** (topo da janela): Mostra o caminho do arquivo e a seção/subseção onde o cursor está.
@@ -333,6 +352,45 @@ O PDF e os arquivos auxiliares vão para `build/` (compilado com `pdflatex` via 
 * **`,lk`**: Para a compilação. **`,lc`** limpa os arquivos auxiliares (**`,lC`** apaga também o PDF).
 * **`,lt`**: Sumário navegável do documento (seções, figuras, tabelas, labels).
 * **`,li`**: Informações do projeto (arquivo principal, compilador, status).
+
+### LaTeX: snippets (`fnl/snippets/tex.fnl`)
+**Snippets normais** aparecem no menu do blink.cmp: digite o gatilho, confirme com `<CR>` e use `<Tab>` / `<S-Tab>` para pular entre os campos.
+
+| Gatilho | Gera |
+|---|---|
+| `beg` | `\begin{…} … \end{…}` (o nome do ambiente é repetido) |
+| `eq` / `eqs` / `ali` / `alin` / `gat` | `equation` / `equation*` / `align*` / `align` / `gather*` |
+| `cas` / `pmat` / `bmat` | `cases` / `pmatrix` / `bmatrix` |
+| `item` / `enum` / `desc` | listas |
+| `fig` / `tab` | figura com `\includegraphics` / tabela com `tabular` (com caption e label) |
+| `sec` / `ssec` / `sssec` | seções (com `\label{sec:…}`) |
+| `thm` / `prf` / `frame` / `cen` / `ab` | theorem / proof / frame do beamer / center / abstract |
+| `bf` / `it` / `em` / `tt` | `\textbf` / `\textit` / `\emph` / `\texttt` |
+| `ref` / `eqref` / `cite` / `lab` / `pkg` | `\ref` / `\eqref{eq:…}` / `\cite` / `\label` / `\usepackage` |
+| `doc` | esqueleto de artigo |
+
+> Para envolver texto existente com `bf`/`it`/`em`/`tt`: selecione no modo visual, aperte `<Tab>`, digite o gatilho e confirme.
+
+**Autosnippets** expandem sozinhos enquanto você digita.
+
+No texto:
+* **`mk`** → `$…$` (fórmula inline) &nbsp;·&nbsp; **`dm`** → `\[ … \]` (fórmula em destaque)
+
+Só dentro de fórmulas (`$…$`, `\[…\]`, `equation`, `align`…; fora de `\text{}`):
+
+| Digite | Vira | Digite | Vira |
+|---|---|---|---|
+| `//` | `\frac{}{}` | `sq` | `\sqrt{}` |
+| `xsr` / `xcb` | `x^2` / `x^3` | `td` / `__` | `^{}` / `_{}` |
+| `invs` | `^{-1}` | `sum` / `prod` | `\sum_{i=1}^{n}` / `\prod…` |
+| `int` | `\int_{}^{} \,dx` | `lim` | `\lim_{n \to \infty}` |
+| `lrp` / `lrb` / `lrc` / `lrv` | `\left( \right)` / `[ ]` / `\{ \}` / `\| \|` | `lra` | `\langle \rangle` |
+| `bb` / `cal` / `rm` / `tt` | `\mathbb{}` / `\mathcal{}` / `\mathrm{}` / `\text{}` | `hat` / `bar` / `vec` / `dot` | acentos |
+| `sin` `cos` `tan` `log` `ln` `exp` `det` `max` `min` | `\sin`… | `;a` `;b` `;g` `;G` `;t` `;l` `;p` `;s` `;o`… | `\alpha` `\beta` `\gamma` `\Gamma` `\theta` `\lambda` `\pi` `\sigma` `\omega`… |
+| `->` `<-` `=>` `iff` | `\to` `\leftarrow` `\implies` `\iff` | `<=` `>=` `!=` `~~` `~=` | `\leq` `\geq` `\neq` `\approx` `\simeq` |
+| `xx` `**` `...` `ooo` `+-` | `\times` `\cdot` `\dots` `\infty` `\pm` | `AA` `EE` `inn` `notin` `sub=` `cup` `cap` `part` `nabl` | `\forall` `\exists` `\in` `\notin` `\subseteq` `\cup` `\cap` `\partial` `\nabla` |
+
+Gregas: `;` + letra (`;e` é `\varepsilon`, `;f` é `\varphi`, maiúscula para a versão maiúscula). Os gatilhos em forma de palavra (`sum`, `bb`, `sin`, `cup`…) não disparam logo depois de uma letra ou de `\`, então digitar `\cup` à mão continua funcionando.
 
 ### LaTeX: edição (objetos de texto e operadores do VimTeX)
 Os objetos de texto combinam com qualquer operador (`d`, `c`, `y`, `v`):

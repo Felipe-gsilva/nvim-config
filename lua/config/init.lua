@@ -50,7 +50,7 @@ vim.api.nvim_create_autocmd("FileType", {group = vim.api.nvim_create_augroup("pr
 do
   local yank_group = vim.api.nvim_create_augroup("highlight_yank", {clear = true})
   local function _7_()
-    return vim.hl.on_yank({higroup = "IncSearch", timeout = 150})
+    return (vim.hl.hl_op or vim.hl.on_yank)({higroup = "IncSearch", timeout = 150})
   end
   vim.api.nvim_create_autocmd("TextYankPost", {group = yank_group, pattern = "*", callback = _7_})
 end
